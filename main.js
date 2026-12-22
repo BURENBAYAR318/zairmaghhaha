@@ -4,7 +4,7 @@ const CONFIG = {
   from: "Бүрнээ",
   to: "Нараа",
   // FormSubmit AJAX: first submission will send an activation email to this Gmail.
-  emailEndpoint: "https://formsubmit.co/ajax/burnee848@gmail.com",
+  emailEndpoint: "https://formspree.io/f/mdezpkzp",
   timezone: "Asia/Ulaanbaatar"
 };
 
