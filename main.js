@@ -377,11 +377,38 @@ document.querySelector("#sendBtn").addEventListener("click", async () => {
       clearTimeout(timeoutId);
     }
 
-    if (!response.ok) throw new Error("Email endpoint error");
+    // FormSubmit-ийн бодит хариуг уншиж, амжилттай эсэхийг шалгана.
+    const responseText = await response.text();
+    let result = {};
+
+    try {
+      result = responseText ? JSON.parse(responseText) : {};
+    } catch {
+      result = { message: responseText };
+    }
+
+    if (!response.ok || result.success === false) {
+      const detail =
+        result.message ||
+        result.error ||
+        `Серверийн алдаа (HTTP ${response.status})`;
+      throw new Error(detail);
+    }
+
     showDone(payload);
   } catch (err) {
-    console.error(err);
-    status.textContent = "Илгээхэд алдаа гарлаа. Интернэтээ шалгаад дахин оролдоорой.";
+    console.error("FormSubmit илгээх алдаа:", err);
+
+    let message;
+    if (err.name === "AbortError") {
+      message = "Холболтын хугацаа дууслаа. Дахин оролдоорой.";
+    } else if (err instanceof TypeError) {
+      message = "Сервертэй холбогдож чадсангүй. Интернэт эсвэл FormSubmit холболтоо шалгаарай.";
+    } else {
+      message = `Илгээхэд алдаа гарлаа: ${err.message || "Тодорхойгүй алдаа"}`;
+    }
+
+    status.textContent = message;
     btn.disabled = false;
     btn.textContent = "Хариулт илгээх 💌";
   }
